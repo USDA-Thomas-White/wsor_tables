@@ -1,0 +1,14 @@
+[project]
+name = "wsor-tables"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "dask>=2026.3.0",
+    "datetime>=6.0",
+    "matplotlib>=3.10.9",
+    "numpy>=2.2.6",
+    "pandas>=2.3.3",
+    "zeep>=4.3.2",
+]

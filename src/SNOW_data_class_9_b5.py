@@ -21,6 +21,8 @@ version 0.9.b4: Rewrote loading and saving to sqlite db. 30% improvement write t
                 Now will append new data based on time stamp and stationTriplet or update values in row with same time stamp and stationTriplet.
 version 0.9.b5: add ability to to use different sample rates with getinstantaneous method. Fixed several bugs. 
 """
+import os
+
 from zeep import Client
 from zeep.helpers import serialize_object
 import numpy as np
@@ -32,7 +34,7 @@ from datetime import datetime
 import time
 import warnings
 from typing import Sequence
-
+from pathlib import Path
 
 class SnowData_retrieve:
     """Main class for loading data from Snow Survey networks.
@@ -53,7 +55,7 @@ class SnowData_retrieve:
         -data_fetch_nh: function used in download non-hourly intervals to parrallelise data retreval
         -download_nh: function to download non-hourly data
         -data_fetch_ct: Parralelized data fetch for 'get_CentralTendency' function
-        -get_CentralTendency: Fetches the centeral tendency of elements. Only avaiable for some elements at select intervals.
+        -get_CentralTendency: Fetches the central tendency of elements. Only avaiable for some elements at select intervals.
         -get_element_def: produces a dataframe of all possible elementCDs, element names and units.
         -find_nearby_sites: Will find nearby sites and add them to site list.
         -haversine: calculates distance between geographic coordinates taking into account the curvature of the earth
@@ -183,10 +185,11 @@ class SnowData_retrieve:
         Returns
         -------
         stdb : dataframe
-            contains all station metedata in AWDB.
+            contains all station metadata in AWDB.
 
         '''
-        con = sqlite3.connect('stationdatabase.db')
+        foo = os.getcwd()
+        con = sqlite3.connect('../data/stationdatabase.db')
         stdb = pd.read_sql('select * from stationdatabase', con)
         stdb = stdb.set_index('stationTriplet') 
         con.close()
@@ -231,7 +234,7 @@ class SnowData_retrieve:
     def updatestationDataBase(self):
         '''
         updates station data base for snotel and other networks. 
-        This modual saves it to file as a sqlite database
+        This module saves it to file as a sqlite database
 
         Returns
         -------
@@ -239,7 +242,8 @@ class SnowData_retrieve:
 
         '''
         #initialize database
-        con = sqlite3.connect('stationdatabase.db')
+        foo =os.getcwd()
+        con = sqlite3.connect('../data/stationdatabase.db')
         stations = self.client.service.getStations(logicalAnd=True)
         out = self.client.service.getStationMetadataMultiple(stationTriplets=stations)
         meta = pd.DataFrame(serialize_object(out))
@@ -954,7 +958,7 @@ class SnowData_retrieve:
 
 
 
-#### get centeral Tendency ########################################################################
+#### get central Tendency ########################################################################
     def CTIndex (self,beginDay,beginMonth,endDay,endMonth,duration):
         '''
         
@@ -1130,7 +1134,7 @@ class SnowData_retrieve:
                 ndd = [i for i in dd[cc:add+cc] if i.shape[0]!=0]
                 cc += add
                 if ndd == []:
-                    warnings.warn('No centeral tendency values for any of these elements: '
+                    warnings.warn('No central tendency values for any of these elements: '
                                  +str(elem)+' for site '+str(j)+
                                  ', also called: '+str(self.stationdatabase.loc[j,'name'])+
                                  ' using '+str(cttype)+' with this duration: '+self.sample_interval
@@ -1141,7 +1145,7 @@ class SnowData_retrieve:
                     results[self.stationdatabase.loc[j,'name']+'_'+j.split(':')[2]] = data
                     results[j] = data                   
         if len(list(results.items())) > 0:            
-            print('Centeral Tendency is output as a dictionary of Pandas arrays.')
+            print('Central Tendency is output as a dictionary of Pandas arrays.')
         return results
     
 ##### fetches elements meta data from server ############################################   

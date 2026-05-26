@@ -113,7 +113,7 @@ if (Test-Path $venvPath) {
     Write-Log ".venv-script already exists. Reusing..." -Color Yellow
 } else {
     Write-Log "Creating virtual environment..." -Color Yellow
-    uv venv $venvPath
+    uv venv $venvFolder
 }
 
 # Activate venv

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="Black">
+    <option name="sdkName" value="uv (wsor_tables)" />
+  </component>
   <component name="GithubDefaultAccount">
     <option name="defaultAccountId" value="7e9d7571-666f-48c4-9d39-1eb66c304ade" />
   </component>

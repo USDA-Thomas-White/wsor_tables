@@ -158,9 +158,9 @@ class SnowData_retrieve:
         try:
             self.stationdatabase = self.load_stationdatabase()
         except:
-            print('Initial Use: Setting up stationdatabase.db. For future use place'+ 
-                  ' stationdatabase.db in directory of python interpreter.'+
-                  ' Note: Station database contains all metadata for each station in AWDB.')
+            print('If the data folder and stationdatabase.db file do not exist they will be created now.'+
+                  ' Note: Data folder and station database contain all metadata for each station in AWDB.' +
+                  ' Delete the data folder and stationdatabase.db file to refresh station list.')
             self.updatestationDataBase()
        
         self.smp_lst = ['DAILY','MONTHLY','SEMIMONTHLY','WATER_YEAR',
@@ -188,7 +188,6 @@ class SnowData_retrieve:
             contains all station metadata in AWDB.
 
         '''
-        foo = os.getcwd()
         con = sqlite3.connect('../data/stationdatabase.db')
         stdb = pd.read_sql('select * from stationdatabase', con)
         stdb = stdb.set_index('stationTriplet') 
@@ -242,7 +241,8 @@ class SnowData_retrieve:
 
         '''
         #initialize database
-        foo =os.getcwd()
+        folder_path = Path("../data")
+        folder_path.mkdir(parents=True, exist_ok=True)
         con = sqlite3.connect('../data/stationdatabase.db')
         stations = self.client.service.getStations(logicalAnd=True)
         out = self.client.service.getStationMetadataMultiple(stationTriplets=stations)
